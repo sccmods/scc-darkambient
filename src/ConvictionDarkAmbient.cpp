@@ -15,6 +15,9 @@
 //      uploads c223 = (World, sqrt(Reflections), 0, 1).
 //   3. LeadD3DRender VS constant uploads: c15 cSHScale (+0x9325) and c14 cAmbientColor (+0x1CA6B)
 //      are scaled by Characters.
+//   4. NoCharacterLight: LeadD3DRender +0x1C402 "je +0x1C4F0" after
+//      "cmp byte [eax+44h],0" (l3d-char-lighting) becomes a jmp, so the character light block
+//      (+0x1C408..) never runs. Live.
 // The player's light level for stealth is sampled on the CPU (Lead3DEngine SampleBoneLighting), so
 // none of this changes how visible you are to guards.
 
@@ -53,21 +56,65 @@ volatile float g_world = 1.0f;       // sLightingEnv multiplier
 volatile float g_reflections = 1.0f; // sEnvMap multiplier
 volatile float g_characters = 1.0f;  // cSHScale / cAmbientColor multiplier
 volatile float g_autoBrighten = 1.0f; // share of the auto-exposure brightening kept (1 = vanilla)
+volatile bool g_noCharLight = false;
 FILETIME g_iniTime{};
+
+void ApplyCharLight();
 
 void LoadSettings(bool log) {
     float world = 1.0f, refl = 1.0f, chars = 1.0f, bright = 1.0f;
+    bool noChar = false;
     if (GetPrivateProfileIntA("Ambient", "Enable", 1, g_ini) != 0) {
         world = Clamp(ReadFloat("Ambient", "World", 0.4f), 0.0f, 4.0f);
         refl = Clamp(ReadFloat("Ambient", "Reflections", 0.6f), 0.0f, 4.0f);
         chars = Clamp(ReadFloat("Ambient", "Characters", 0.4f), 0.0f, 4.0f);
         bright = Clamp(ReadFloat("Ambient", "AutoBrighten", 0.0f), 0.0f, 1.0f);
+        noChar = GetPrivateProfileIntA("Ambient", "NoCharacterLight", 0, g_ini) != 0;
     }  // Enable = 0: everything 1.0 = vanilla
     g_world = world;
     g_reflections = refl;
     g_characters = chars;
     g_autoBrighten = bright;
-    if (log) Log("Settings: World=%.3f Reflections=%.3f Characters=%.3f AutoBrighten=%.3f", world, refl, chars, bright);
+    g_noCharLight = noChar;
+    ApplyCharLight();
+    if (log)
+        Log("Settings: World=%.3f Reflections=%.3f Characters=%.3f AutoBrighten=%.3f NoCharacterLight=%d", world,
+            refl, chars, bright, noChar);
+}
+
+// ---------------------------------------------------------------------------------------------
+// NoCharacterLight: LeadD3DRender +0x1C402
+// ---------------------------------------------------------------------------------------------
+constexpr DWORD kRvaCharLight = 0x1C402;
+const BYTE kCharLightOrig[6] = {0x0F, 0x84, 0xE8, 0x00, 0x00, 0x00};  // je +0x1C4F0
+const BYTE kCharLightSkip[6] = {0xE9, 0xE9, 0x00, 0x00, 0x00, 0x90};  // jmp +0x1C4F0 ; nop
+BYTE* volatile g_charSite = nullptr;  // set once the site has been checked
+volatile LONG g_charState = 0;        // 1 = patched
+
+void ApplyCharLight() {
+    BYTE* p = g_charSite;
+    if (!p) return;
+    LONG want = g_noCharLight ? 1 : 0;
+    if (InterlockedCompareExchange(&g_charState, want, want) == want) return;
+    if (!WriteCodeAtomic(reinterpret_cast<DWORD>(p), want ? kCharLightSkip : kCharLightOrig, 6)) {
+        Log("VirtualProtect failed at LeadD3DRender+0x%lX", kRvaCharLight);
+        return;
+    }
+    InterlockedExchange(&g_charState, want);
+    Log("Character light %s", want ? "off" : "on (vanilla)");
+}
+
+void InstallCharLight(HMODULE render) {
+    BYTE* p = reinterpret_cast<BYTE*>(render) + kRvaCharLight;
+    // mov eax,[eax+8] ; cmp byte [eax+44h],0 ; lea esi,[eax+48h] ; movss [ebp+68h],xmm0 ; mov [ebp+44h],esi
+    if (!scc::CheckBytes(reinterpret_cast<DWORD>(p - 18), "8B 40 08 80 78 44 00 8D 70 48 F3 0F 11 45 68 89 75 44") ||
+        (memcmp(p, kCharLightOrig, 6) != 0 && memcmp(p, kCharLightSkip, 6) != 0)) {
+        Log("Unexpected bytes at LeadD3DRender+0x%lX (character light); NoCharacterLight not installed", kRvaCharLight);
+        return;
+    }
+    g_charState = memcmp(p, kCharLightSkip, 6) == 0 ? 1 : 0;
+    g_charSite = p;
+    ApplyCharLight();
 }
 
 // Bloom and Sonar patch LeadD3DRender pages at the same instant from their own threads, and the
@@ -355,8 +402,12 @@ DWORD WINAPI Worker(LPVOID) {
     HMODULE render = nullptr;
     for (int i = 0; i < 60000 && !(render = GetModuleHandleA("LeadD3DRender.dll")); ++i) Sleep(5);
     if (render) WaitModuleReady(render);  // not while the loader is still relocating it
-    if (render) InstallVsHooks(render);
-    else Log("LeadD3DRender.dll never loaded");
+    if (render) {
+        InstallVsHooks(render);
+        InstallCharLight(render);
+    } else {
+        Log("LeadD3DRender.dll never loaded");
+    }
 
     bool live = GetPrivateProfileIntA("MAIN", "LiveReload", 1, g_ini) != 0;
     LONG prevSeen = 0, loggedSeen = 0;
@@ -391,8 +442,9 @@ DWORD WINAPI Worker(LPVOID) {
 extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
     IniTime(&g_iniTime);
     LoadSettings(false);
-    Log("Settings reloaded (Conviction.Sync): World=%.3f Reflections=%.3f Characters=%.3f AutoBrighten=%.3f",
-        g_world, g_reflections, g_characters, g_autoBrighten);
+    Log("Settings reloaded (Conviction.Sync): World=%.3f Reflections=%.3f Characters=%.3f AutoBrighten=%.3f "
+        "NoCharacterLight=%d",
+        g_world, g_reflections, g_characters, g_autoBrighten, g_noCharLight);
     return 1;
 }
 
