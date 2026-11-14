@@ -82,6 +82,39 @@ void LoadSettings(bool log) {
             refl, chars, bright, noChar);
 }
 
+// The watcher thread and Conviction.Sync's ConvictionReload (game thread) both reload: one at a
+// time, and again while the file changed during the read, so the last save always wins.
+CRITICAL_SECTION g_loadLock;
+
+void Reload(bool log) {
+    EnterCriticalSection(&g_loadLock);
+    for (int i = 0; i < 4; ++i) {
+        FILETIME before{}, after{};
+        IniTime(&before);
+        LoadSettings(log);
+        IniTime(&after);
+        g_iniTime = after;
+        if (CompareFileTime(&before, &after) == 0) break;
+    }
+    LeaveCriticalSection(&g_loadLock);
+}
+
+// One watcher poll: reloads once the INI time differs and has stayed the same for one poll.
+void WatchIni() {
+    static FILETIME s_seen{};
+    FILETIME t;
+    if (!IniTime(&t)) return;
+    EnterCriticalSection(&g_loadLock);
+    bool changed = CompareFileTime(&t, &g_iniTime) != 0;
+    LeaveCriticalSection(&g_loadLock);
+    if (!changed) return;
+    if (CompareFileTime(&t, &s_seen) != 0) {
+        s_seen = t;  // still being written, perhaps
+        return;
+    }
+    Reload(true);
+}
+
 // ---------------------------------------------------------------------------------------------
 // NoCharacterLight: LeadD3DRender +0x1C402
 // ---------------------------------------------------------------------------------------------
@@ -91,11 +124,13 @@ const BYTE kCharLightSkip[6] = {0xE9, 0xE9, 0x00, 0x00, 0x00, 0x90};  // jmp +0x
 BYTE* volatile g_charSite = nullptr;  // set once the site has been checked
 volatile LONG g_charState = 0;        // 1 = patched
 
+// Check and write under the patch lock (callers on two threads).
 void ApplyCharLight() {
     BYTE* p = g_charSite;
     if (!p) return;
+    scc::PatchLock lock;
     LONG want = g_noCharLight ? 1 : 0;
-    if (InterlockedCompareExchange(&g_charState, want, want) == want) return;
+    if (g_charState == want) return;
     if (!WriteCodeAtomic(reinterpret_cast<DWORD>(p), want ? kCharLightSkip : kCharLightOrig, 6)) {
         Log("VirtualProtect failed at LeadD3DRender+0x%lX", kRvaCharLight);
         return;
@@ -112,9 +147,14 @@ void InstallCharLight(HMODULE render) {
         Log("Unexpected bytes at LeadD3DRender+0x%lX (character light); NoCharacterLight not installed", kRvaCharLight);
         return;
     }
-    g_charState = memcmp(p, kCharLightSkip, 6) == 0 ? 1 : 0;
-    g_charSite = p;
+    {
+        scc::PatchLock lock;
+        g_charState = memcmp(p, kCharLightSkip, 6) == 0 ? 1 : 0;
+        g_charSite = p;
+    }
+    EnterCriticalSection(&g_loadLock);  // g_noCharLight as the last reload left it
     ApplyCharLight();
+    LeaveCriticalSection(&g_loadLock);
 }
 
 // Other mods may patch LeadD3DRender pages at the same instant from their own threads, and the
@@ -144,33 +184,59 @@ DWORD Timestamp(HMODULE m) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Patched shader set (insert on the loading thread, lookup on the render thread; never removed:
-// a released pointer that gets reused by an unpatched shader only costs one unused upload)
+// Patched shader set. Insert, remove and clear under g_setLock; lookup lock-free on the render
+// thread. A shader leaves the set on its last Release (a tombstone, reused by later inserts), and
+// the whole set is cleared when shaders start coming from another device, so device recreations
+// never fill it.
 // ---------------------------------------------------------------------------------------------
 constexpr int kSetSize = 8192;  // power of two; retail has 599 ps_3_0, 341 of them patched
+void* const kTomb = reinterpret_cast<void*>(1);
 void* volatile g_set[kSetSize];
-volatile LONG g_setCount = 0;
+int g_setUsed = 0;             // slots that are not empty (live + tombstones)
+CRITICAL_SECTION g_setLock;
+void* g_setDev = nullptr;      // the device the shaders in the set belong to
 
 inline unsigned Hash(void* p) { return (static_cast<unsigned>(reinterpret_cast<uintptr_t>(p)) >> 4) * 2654435761u; }
 
 // False when the set is full: the caller must then not use the patched shader, because only
 // shaders in the set get their c223 constant (unset, it would turn the world ambient black).
 bool SetInsert(void* p) {
+    int tomb = -1;
     for (unsigned i = Hash(p), n = 0; n < kSetSize; ++i, ++n) {
-        void* volatile* slot = &g_set[i & (kSetSize - 1)];
-        void* cur = g_set[i & (kSetSize - 1)];
+        unsigned k = i & (kSetSize - 1);
+        void* cur = g_set[k];
         if (cur == p) return true;
-        if (cur) continue;
-        if (InterlockedIncrement(&g_setCount) > kSetSize / 2) {  // keep probes short: half full at most
-            InterlockedDecrement(&g_setCount);
-            return false;
+        if (cur == kTomb) {
+            if (tomb < 0) tomb = static_cast<int>(k);
+            continue;
         }
-        cur = InterlockedCompareExchangePointer(const_cast<void**>(slot), p, nullptr);
-        if (cur == nullptr) return true;
-        InterlockedDecrement(&g_setCount);  // another thread took the slot first
-        if (cur == p) return true;
+        if (cur) continue;
+        if (tomb >= 0) k = static_cast<unsigned>(tomb);
+        else if (g_setUsed >= kSetSize / 2) return false;  // keep probes short: half full at most
+        else ++g_setUsed;
+        g_set[k] = p;
+        return true;
     }
-    return false;
+    if (tomb < 0) return false;
+    g_set[tomb] = p;
+    return true;
+}
+
+void SetRemove(void* p) {
+    for (unsigned i = Hash(p), n = 0; n < kSetSize; ++i, ++n) {
+        unsigned k = i & (kSetSize - 1);
+        void* cur = g_set[k];
+        if (cur == p) {
+            g_set[k] = kTomb;
+            return;
+        }
+        if (cur == nullptr) return;
+    }
+}
+
+void SetClear() {
+    for (int i = 0; i < kSetSize; ++i) g_set[i] = nullptr;
+    g_setUsed = 0;
 }
 
 bool SetHas(void* p) {
@@ -180,6 +246,44 @@ bool SetHas(void* p) {
         if (cur == nullptr) return false;
     }
     return false;
+}
+
+// IUnknown::Release of the pixel shader objects (one vtable per D3D9 implementation), hooked on the
+// first patched shader. Under g_setLock: a new shader at the freed address is inserted only after
+// the old one is out.
+using ReleaseFn = ULONG(__stdcall*)(void*);
+struct PsVt {
+    void** vt;
+    ReleaseFn release;
+};
+PsVt g_psVts[4] = {};
+volatile LONG g_psVtCount = 0;
+
+ULONG __stdcall Hook_PsRelease(void* ps) {
+    void** vt = *reinterpret_cast<void***>(ps);
+    ReleaseFn orig = nullptr;
+    for (LONG i = 0; i < g_psVtCount && !orig; ++i)
+        if (g_psVts[i].vt == vt) orig = g_psVts[i].release;
+    if (!orig) orig = g_psVts[0].release;  // a vtable copied from a hooked one
+    EnterCriticalSection(&g_setLock);
+    ULONG n = orig(ps);
+    if (n == 0) SetRemove(ps);
+    LeaveCriticalSection(&g_setLock);
+    return n;
+}
+
+// g_setLock held.
+void HookPsRelease(void* ps) {
+    void** vt = *reinterpret_cast<void***>(ps);
+    void* hook = reinterpret_cast<void*>(&Hook_PsRelease);
+    if (vt[2] == hook) return;
+    for (LONG i = 0; i < g_psVtCount; ++i)
+        if (g_psVts[i].vt == vt) return;  // hooked, with another hook stacked on ours
+    if (g_psVtCount >= 4) return;
+    g_psVts[g_psVtCount] = {vt, reinterpret_cast<ReleaseFn>(vt[2])};
+    InterlockedIncrement(&g_psVtCount);
+    if (scc::PatchSlot(reinterpret_cast<DWORD>(vt), 8, hook)) Log("Hooked pixel shader Release (vtable %p)", vt);
+    else Log("VirtualProtect failed on the pixel shader vtable; released shaders stay in the set");
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -250,7 +354,19 @@ HRESULT __stdcall Stub_CreatePixelShader(void* dev, const DWORD* code, void** ou
     HRESULT hr;
     if (r.len) {
         hr = real(dev, reinterpret_cast<const DWORD*>(buf), out);
-        if (SUCCEEDED(hr) && out && *out && !SetInsert(*out)) {
+        bool kept = true;
+        if (SUCCEEDED(hr) && out && *out) {
+            EnterCriticalSection(&g_setLock);
+            if (dev != g_setDev) {
+                if (g_setDev) Log("Shaders from a new device (%p): patched shader set cleared", dev);
+                SetClear();
+                g_setDev = dev;
+            }
+            HookPsRelease(*out);
+            kept = SetInsert(*out);
+            LeaveCriticalSection(&g_setLock);
+        }
+        if (!kept) {
             // Set full: a patched shader we cannot track would never get c223. Use the original.
             static volatile LONG s_fullLogged = 0;
             if (InterlockedExchange(&s_fullLogged, 1) == 0)
@@ -409,7 +525,7 @@ DWORD WINAPI Worker(LPVOID) {
         Log("LeadD3DRender.dll never loaded");
     }
 
-    bool live = GetPrivateProfileIntA("MAIN", "LiveReload", 1, g_ini) != 0;
+    bool live = GetPrivateProfileIntA("MAIN", "LiveReload", 1, g_ini) != 0;  // without Conviction.Sync
     LONG prevSeen = 0, loggedSeen = 0;
     int quiet = 0;
     for (;;) {
@@ -422,13 +538,7 @@ DWORD WINAPI Worker(LPVOID) {
             Log("Pixel shaders: %ld created, %ld patched, %ld rejected", seen, g_patched, g_failed);
             loggedSeen = seen;
         }
-        if (live) {
-            FILETIME t;
-            if (IniTime(&t) && CompareFileTime(&t, &g_iniTime) != 0) {
-                g_iniTime = t;
-                LoadSettings(true);
-            }
-        }
+        if (live) WatchIni();
     }
 }
 
@@ -437,11 +547,10 @@ DWORD WINAPI Worker(LPVOID) {
 // Re-reads this mod's INI and applies every setting that can change while the game runs.
 // Called by Conviction.Sync on the game thread whenever the INI changes. Returns 1.
 // The hooks read the multipliers on every shader bind / constant upload and are installed whether
-// or not Enable is on (Enable = 0 just sets them all to 1.0), so nothing is re-patched here. The
-// INI time is taken first so the LiveReload watcher sees no change and does not reload again.
+// or not Enable is on (Enable = 0 just sets them all to 1.0), so nothing is re-patched here.
+// Reload() records the INI time, so the LiveReload watcher does not reload again.
 extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
-    IniTime(&g_iniTime);
-    LoadSettings(false);
+    Reload(false);
     Log("Settings reloaded (Conviction.Sync): World=%.3f Reflections=%.3f Characters=%.3f AutoBrighten=%.3f "
         "NoCharacterLight=%d",
         g_world, g_reflections, g_characters, g_autoBrighten, g_noCharLight);
@@ -452,6 +561,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(module);
     InitializeCriticalSection(&g_logLock);
+    InitializeCriticalSection(&g_loadLock);
+    InitializeCriticalSection(&g_setLock);
     GetModuleFileNameA(module, g_dir, MAX_PATH);
     if (char* slash = strrchr(g_dir, '\\')) *slash = '\0';
     snprintf(g_ini, sizeof(g_ini), "%s\\ConvictionDarkAmbient.ini", g_dir);
