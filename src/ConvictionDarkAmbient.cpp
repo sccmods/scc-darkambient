@@ -117,7 +117,7 @@ void InstallCharLight(HMODULE render) {
     ApplyCharLight();
 }
 
-// Bloom and Sonar patch LeadD3DRender pages at the same instant from their own threads, and the
+// Other mods may patch LeadD3DRender pages at the same instant from their own threads, and the
 // render thread may already run this code: WriteCodeAtomic takes the shared patch lock (without it
 // one mod restores page protection while another is mid-write -> AV) and swaps the bytes in one
 // locked write.
