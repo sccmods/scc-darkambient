@@ -13,7 +13,6 @@ da=MØRKT MILJØLYS
 ru=ТЕМНОЕ ОСВЕЩЕНИЕ
 uk=ТЕМНЕ ОСВІТЛЕННЯ
 zh=暗环境光
-ar=إضاءة محيطة داكنة
 
 en=Darker shadows; lamps stay as bright.
 fr=Ombres plus sombres ; les lampes gardent leur éclat.
@@ -27,7 +26,6 @@ da=Mørkere skygger; lamper lyser lige så stærkt.
 ru=Тени темнее, лампы светят так же ярко.
 uk=Темніші тіні; лампи світять так само яскраво.
 zh=阴影更暗，灯光亮度不变。
-ar=ظلال أغمق؛ وتبقى المصابيح بسطوعها.
 
 en=DIM
 fr=TAMISÉ
@@ -41,7 +39,6 @@ da=DÆMPET
 ru=ПРИГЛУШЕННЫЙ
 uk=ПРИГЛУШЕНЕ
 zh=昏暗
-ar=خافت
 
 en=Shadows a bit darker.
 fr=Ombres un peu plus sombres.
@@ -55,7 +52,6 @@ da=Skygger lidt mørkere.
 ru=Тени чуть темнее.
 uk=Тіні трохи темніші.
 zh=阴影稍暗。
-ar=ظلال أغمق قليلا.
 
 en=DARK
 fr=SOMBRE
@@ -69,7 +65,6 @@ da=MØRK
 ru=ТЕМНЫЙ
 uk=ТЕМНЕ
 zh=黑暗
-ar=داكن
 
 en=Deep shadows.
 fr=Ombres profondes.
@@ -83,7 +78,6 @@ da=Dybe skygger.
 ru=Глубокие тени.
 uk=Глибокі тіні.
 zh=深邃阴影。
-ar=ظلال عميقة.
 
 en=PITCH BLACK
 fr=NUIT NOIRE
@@ -97,7 +91,6 @@ da=BÆLGMØRK
 ru=КРОМЕШНАЯ ТЬМА
 uk=НЕПРОГЛЯДНЕ
 zh=漆黑
-ar=حالك السواد
 
 en=Shadows close to black.
 fr=Ombres presque noires.
@@ -111,7 +104,6 @@ da=Skygger næsten sorte.
 ru=Тени почти черные.
 uk=Тіні майже чорні.
 zh=阴影近乎全黑。
-ar=ظلال تقارب السواد.
 
 en=ENABLED
 fr=ACTIVÉ
@@ -125,7 +117,6 @@ da=AKTIVERET
 ru=ВКЛЮЧЕНО
 uk=УВІМКНЕНО
 zh=启用
-ar=مفعل
 
 en=Turns this mod's effect on.
 fr=Active l'effet de ce mod.
@@ -139,7 +130,6 @@ da=Slår moddens effekt til.
 ru=Включает эффект этого мода.
 uk=Вмикає дію цього моду.
 zh=开启此模组的效果。
-ar=يشغل تأثير هذا التعديل.
 
 en=SHADOW LIGHT
 fr=LUMIÈRE DANS L'OMBRE
@@ -153,7 +143,6 @@ da=SKYGGELYS
 ru=СВЕТ В ТЕНИ
 uk=СВІТЛО В ТІНІ
 zh=阴影补光
-ar=ضوء الظلال
 
 en=Fill light in shadows on walls and floors. 1 = normal, 0 = pitch black.
 fr=Lumière d'appoint dans les ombres des murs et des sols. 1 = normal, 0 = noir total.
@@ -167,7 +156,6 @@ da=Fyldlys i skygger på vægge og gulve. 1 = normal, 0 = bælgmørkt.
 ru=Рассеянный свет в тенях на стенах и полу. 1 = обычно, 0 = кромешная тьма.
 uk=Розсіяне світло в тінях на стінах і підлозі. 1 = звичайне, 0 = непроглядна темрява.
 zh=墙面和地面阴影中的补光。1 = 正常，0 = 漆黑。
-ar=الإضاءة المالئة في ظلال الجدران والأرضيات. 1 = عادي، 0 = سواد حالك.
 
 en=SHADOW LIGHT ON PEOPLE
 fr=LUMIÈRE DANS L'OMBRE (PERSOS)
@@ -181,7 +169,6 @@ da=SKYGGELYS PÅ PERSONER
 ru=СВЕТ В ТЕНИ НА ЛЮДЯХ
 uk=СВІТЛО В ТІНІ НА ЛЮДЯХ
 zh=人物阴影补光
-ar=ضوء الظلال على الأشخاص
 
 en=Fill light on characters. Keep close to SHADOW LIGHT.
 fr=Lumière d'appoint sur les personnages. À garder proche de LUMIÈRE DANS L'OMBRE.
@@ -195,7 +182,6 @@ da=Fyldlys på figurer. Hold det tæt på SKYGGELYS.
 ru=Рассеянный свет на персонажах. Держите близко к «СВЕТ В ТЕНИ».
 uk=Розсіяне світло на персонажах. Тримайте близько до СВІТЛО В ТІНІ.
 zh=角色身上的补光。宜与“阴影补光”相近。
-ar=الإضاءة المالئة على الشخصيات. أبقها قريبة من ضوء الظلال.
 
 en=REFLECTIONS
 fr=REFLETS
@@ -209,7 +195,6 @@ da=REFLEKSIONER
 ru=ОТРАЖЕНИЯ
 uk=ВІДБИТТЯ
 zh=反射
-ar=الانعكاسات
 
 en=Shine on floors, glass and metal. 1 = normal.
 fr=Brillance des sols, du verre et du métal. 1 = normal.
@@ -223,7 +208,6 @@ da=Glans på gulve, glas og metal. 1 = normal.
 ru=Блеск на полу, стекле и металле. 1 = обычно.
 uk=Відблиски на підлозі, склі й металі. 1 = типово.
 zh=地面、玻璃和金属的反光。1 = 正常。
-ar=اللمعان على الأرضيات والزجاج والمعادن. 1 = عادي.
 
 en=NO CHARACTER LIGHT
 fr=SANS LUMIÈRE PERSONNAGE
@@ -237,7 +221,6 @@ da=INTET FIGURLYS
 ru=БЕЗ ПОДСВЕТКИ ПЕРСОНАЖЕЙ
 uk=БЕЗ ПІДСВІТКИ ПЕРСОНАЖІВ
 zh=关闭角色光
-ar=بلا إضاءة للشخصيات
 
 en=People get no extra light of their own.
 fr=Les personnages ne reçoivent pas de lumière propre.
@@ -251,7 +234,6 @@ da=Personer får ikke deres eget ekstra lys.
 ru=Персонажи не получают собственной подсветки.
 uk=Персонажі не мають власної підсвітки.
 zh=人物不再有额外的自身照明。
-ar=لا يحصل الأشخاص على إضاءة إضافية خاصة بهم.
 
 en=EYE ADAPTATION
 fr=ADAPTATION VISUELLE
@@ -265,7 +247,6 @@ da=ØJETILPASNING
 ru=АДАПТАЦИЯ ГЛАЗ
 uk=АДАПТАЦІЯ ЗОРУ
 zh=人眼适应
-ar=تكيف العين
 
 en=How much the view brightens up in dark places. 0 = stays dark, 1 = normal.
 fr=À quel point la vue s'éclaircit dans le noir. 0 = reste sombre, 1 = normal.
@@ -279,4 +260,3 @@ da=Hvor meget billedet lysner på mørke steder. 0 = forbliver mørkt, 1 = norma
 ru=Насколько светлеет картинка в темных местах. 0 = остается темной, 1 = обычно.
 uk=Наскільки картинка світлішає в темних місцях. 0 = лишається темною, 1 = типово.
 zh=在暗处画面自动变亮的程度。0 = 保持黑暗，1 = 正常。
-ar=مقدار سطوع الرؤية في الأماكن المظلمة. 0 = تبقى مظلمة، 1 = عادي.
