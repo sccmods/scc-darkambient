@@ -1,0 +1,262 @@
+# ConvictionDarkAmbient: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=DARK AMBIENT
+fr=AMBIANCE SOMBRE
+it=AMBIENTE BUIO
+de=DUNKLES UMGEBUNGSLICHT
+es=AMBIENTE OSCURO
+nb=MØRKT OMGIVELSESLYS
+nl=DONKERE OMGEVING
+sv=MÖRKT OMGIVNINGSLJUS
+da=MØRKT MILJØLYS
+ru=ТЕМНОЕ ОСВЕЩЕНИЕ
+uk=ТЕМНЕ ОСВІТЛЕННЯ
+zh=暗环境光
+
+en=Darker shadows; lamps stay as bright.
+fr=Ombres plus sombres ; les lampes gardent leur éclat.
+it=Ombre più scure; le lampade restano luminose.
+de=Dunklere Schatten; Lampen bleiben so hell wie zuvor.
+es=Sombras más oscuras; las lámparas siguen igual de brillantes.
+nb=Mørkere skygger; lamper er like sterke.
+nl=Donkerdere schaduwen; lampen blijven even fel.
+sv=Mörkare skuggor; lampor lyser lika starkt.
+da=Mørkere skygger; lamper lyser lige så stærkt.
+ru=Тени темнее, лампы светят так же ярко.
+uk=Темніші тіні; лампи світять так само яскраво.
+zh=阴影更暗，灯光亮度不变。
+
+en=DIM
+fr=TAMISÉ
+it=TENUE
+de=GEDÄMPFT
+es=TENUE
+nb=DUNKELT
+nl=GEDEMPT
+sv=DÄMPAD
+da=DÆMPET
+ru=ПРИГЛУШЕННЫЙ
+uk=ПРИГЛУШЕНЕ
+zh=昏暗
+
+en=Shadows a bit darker.
+fr=Ombres un peu plus sombres.
+it=Ombre un po' più scure.
+de=Schatten etwas dunkler.
+es=Sombras algo más oscuras.
+nb=Litt mørkere skygger.
+nl=Schaduwen iets donkerder.
+sv=Lite mörkare skuggor.
+da=Skygger lidt mørkere.
+ru=Тени чуть темнее.
+uk=Тіні трохи темніші.
+zh=阴影稍暗。
+
+en=DARK
+fr=SOMBRE
+it=BUIO
+de=DUNKEL
+es=OSCURO
+nb=MØRKT
+nl=DONKER
+sv=MÖRK
+da=MØRK
+ru=ТЕМНЫЙ
+uk=ТЕМНЕ
+zh=黑暗
+
+en=Deep shadows.
+fr=Ombres profondes.
+it=Ombre profonde.
+de=Tiefe Schatten.
+es=Sombras profundas.
+nb=Dype skygger.
+nl=Diepe schaduwen.
+sv=Djupa skuggor.
+da=Dybe skygger.
+ru=Глубокие тени.
+uk=Глибокі тіні.
+zh=深邃阴影。
+
+en=PITCH BLACK
+fr=NUIT NOIRE
+it=BUIO PESTO
+de=PECHSCHWARZ
+es=NEGRO TOTAL
+nb=BEKMØRKT
+nl=PIKZWART
+sv=BECKMÖRKER
+da=BÆLGMØRK
+ru=КРОМЕШНАЯ ТЬМА
+uk=НЕПРОГЛЯДНЕ
+zh=漆黑
+
+en=Shadows close to black.
+fr=Ombres presque noires.
+it=Ombre quasi nere.
+de=Schatten fast schwarz.
+es=Sombras casi negras.
+nb=Skygger nesten helt svarte.
+nl=Schaduwen bijna zwart.
+sv=Skuggor nära svart.
+da=Skygger næsten sorte.
+ru=Тени почти черные.
+uk=Тіні майже чорні.
+zh=阴影近乎全黑。
+
+en=ENABLED
+fr=ACTIVÉ
+it=ATTIVA
+de=AKTIVIERT
+es=ACTIVADO
+nb=AKTIVERT
+nl=INGESCHAKELD
+sv=AKTIVERAD
+da=AKTIVERET
+ru=ВКЛЮЧЕНО
+uk=УВІМКНЕНО
+zh=启用
+
+en=Turns this mod's effect on.
+fr=Active l'effet de ce mod.
+it=Attiva l'effetto di questa mod.
+de=Schaltet die Mod ein.
+es=Activa el efecto de este mod.
+nb=Slår på effekten av modden.
+nl=Schakelt het effect van deze mod in.
+sv=Slår på moddens effekt.
+da=Slår moddens effekt til.
+ru=Включает эффект этого мода.
+uk=Вмикає дію цього моду.
+zh=开启此模组的效果。
+
+en=SHADOW LIGHT
+fr=LUMIÈRE DANS L'OMBRE
+it=LUCE NELLE OMBRE
+de=SCHATTENLICHT
+es=LUZ EN SOMBRAS
+nb=SKYGGELYS
+nl=SCHADUWLICHT
+sv=SKUGGLJUS
+da=SKYGGELYS
+ru=СВЕТ В ТЕНИ
+uk=СВІТЛО В ТІНІ
+zh=阴影补光
+
+en=Fill light in shadows on walls and floors. 1 = normal, 0 = pitch black.
+fr=Lumière d'appoint dans les ombres des murs et des sols. 1 = normal, 0 = noir total.
+it=Luce di riempimento nelle ombre su pareti e pavimenti. 1 = normale, 0 = buio pesto.
+de=Aufhelllicht in Schatten auf Wänden und Böden. 1 = normal, 0 = pechschwarz.
+es=Luz de relleno en las sombras de paredes y suelos. 1 = normal, 0 = negro total.
+nb=Fyllys i skygger på vegger og gulv. 1 = normalt, 0 = bekmørkt.
+nl=Opvullicht in schaduwen op muren en vloeren. 1 = normaal, 0 = pikzwart.
+sv=Fyllnadsljus i skuggor på väggar och golv. 1 = normalt, 0 = beckmörkt.
+da=Fyldlys i skygger på vægge og gulve. 1 = normal, 0 = bælgmørkt.
+ru=Рассеянный свет в тенях на стенах и полу. 1 = обычно, 0 = кромешная тьма.
+uk=Розсіяне світло в тінях на стінах і підлозі. 1 = звичайне, 0 = непроглядна темрява.
+zh=墙面和地面阴影中的补光。1 = 正常，0 = 漆黑。
+
+en=SHADOW LIGHT ON PEOPLE
+fr=LUMIÈRE DANS L'OMBRE (PERSOS)
+it=LUCE NELLE OMBRE SUI PERSONAGGI
+de=SCHATTENLICHT AUF PERSONEN
+es=LUZ EN SOMBRAS (PERSONAJES)
+nb=SKYGGELYS PÅ PERSONER
+nl=SCHADUWLICHT OP PERSONAGES
+sv=SKUGGLJUS PÅ PERSONER
+da=SKYGGELYS PÅ PERSONER
+ru=СВЕТ В ТЕНИ НА ЛЮДЯХ
+uk=СВІТЛО В ТІНІ НА ЛЮДЯХ
+zh=人物阴影补光
+
+en=Fill light on characters. Keep close to SHADOW LIGHT.
+fr=Lumière d'appoint sur les personnages. À garder proche de LUMIÈRE DANS L'OMBRE.
+it=Luce di riempimento sui personaggi. Tienila vicina a LUCE NELLE OMBRE.
+de=Aufhelllicht auf Figuren. Nahe an SCHATTENLICHT halten.
+es=Luz de relleno en los personajes. Mantenla cerca de LUZ EN SOMBRAS.
+nb=Fyllys på figurer. Hold nær SKYGGELYS.
+nl=Opvullicht op personages. Houd dicht bij SCHADUWLICHT.
+sv=Fyllnadsljus på figurer. Håll nära SKUGGLJUS.
+da=Fyldlys på figurer. Hold det tæt på SKYGGELYS.
+ru=Рассеянный свет на персонажах. Держите близко к «СВЕТ В ТЕНИ».
+uk=Розсіяне світло на персонажах. Тримайте близько до СВІТЛО В ТІНІ.
+zh=角色身上的补光。宜与“阴影补光”相近。
+
+en=REFLECTIONS
+fr=REFLETS
+it=RIFLESSI
+de=REFLEXIONEN
+es=REFLEJOS
+nb=REFLEKSJONER
+nl=REFLECTIES
+sv=REFLEXER
+da=REFLEKSIONER
+ru=ОТРАЖЕНИЯ
+uk=ВІДБИТТЯ
+zh=反射
+
+en=Shine on floors, glass and metal. 1 = normal.
+fr=Brillance des sols, du verre et du métal. 1 = normal.
+it=Lucentezza di pavimenti, vetro e metallo. 1 = normale.
+de=Glanz auf Böden, Glas und Metall. 1 = normal.
+es=Brillo en suelos, cristal y metal. 1 = normal.
+nb=Glans på gulv, glass og metall. 1 = normalt.
+nl=Glans op vloeren, glas en metaal. 1 = normaal.
+sv=Glans på golv, glas och metall. 1 = normalt.
+da=Glans på gulve, glas og metal. 1 = normal.
+ru=Блеск на полу, стекле и металле. 1 = обычно.
+uk=Відблиски на підлозі, склі й металі. 1 = типово.
+zh=地面、玻璃和金属的反光。1 = 正常。
+
+en=NO CHARACTER LIGHT
+fr=SANS LUMIÈRE PERSONNAGE
+it=SENZA LUCE PERSONAGGI
+de=KEIN FIGURENLICHT
+es=SIN LUZ DE PERSONAJE
+nb=INGEN FIGURLYS
+nl=GEEN PERSONAGELICHT
+sv=INGET FIGURLJUS
+da=INTET FIGURLYS
+ru=БЕЗ ПОДСВЕТКИ ПЕРСОНАЖЕЙ
+uk=БЕЗ ПІДСВІТКИ ПЕРСОНАЖІВ
+zh=关闭角色光
+
+en=People get no extra light of their own.
+fr=Les personnages ne reçoivent pas de lumière propre.
+it=I personaggi non ricevono una luce extra propria.
+de=Personen bekommen kein eigenes Zusatzlicht.
+es=Los personajes no reciben luz extra propia.
+nb=Personer får ikke noe eget ekstralys.
+nl=Personages krijgen geen eigen extra licht.
+sv=Personer får inget eget extraljus.
+da=Personer får ikke deres eget ekstra lys.
+ru=Персонажи не получают собственной подсветки.
+uk=Персонажі не мають власної підсвітки.
+zh=人物不再有额外的自身照明。
+
+en=EYE ADAPTATION
+fr=ADAPTATION VISUELLE
+it=ADATTAMENTO VISIVO
+de=AUGENANPASSUNG
+es=ADAPTACIÓN OCULAR
+nb=ØYETILPASNING
+nl=OOGAANPASSING
+sv=ÖGONANPASSNING
+da=ØJETILPASNING
+ru=АДАПТАЦИЯ ГЛАЗ
+uk=АДАПТАЦІЯ ЗОРУ
+zh=人眼适应
+
+en=How much the view brightens up in dark places. 0 = stays dark, 1 = normal.
+fr=À quel point la vue s'éclaircit dans le noir. 0 = reste sombre, 1 = normal.
+it=Quanto si schiarisce la visuale nei luoghi bui. 0 = resta buia, 1 = normale.
+de=Wie stark die Sicht an dunklen Orten aufhellt. 0 = bleibt dunkel, 1 = normal.
+es=Cuánto se aclara la vista en lugares oscuros. 0 = sigue oscura, 1 = normal.
+nb=Hvor mye bildet lysner i mørke områder. 0 = forblir mørkt, 1 = normalt.
+nl=Hoeveel het beeld oplicht op donkere plekken. 0 = blijft donker, 1 = normaal.
+sv=Hur mycket bilden ljusnar på mörka platser. 0 = förblir mörk, 1 = normalt.
+da=Hvor meget billedet lysner på mørke steder. 0 = forbliver mørkt, 1 = normal.
+ru=Насколько светлеет картинка в темных местах. 0 = остается темной, 1 = обычно.
+uk=Наскільки картинка світлішає в темних місцях. 0 = лишається темною, 1 = типово.
+zh=在暗处画面自动变亮的程度。0 = 保持黑暗，1 = 正常。
