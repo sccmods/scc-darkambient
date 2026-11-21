@@ -2,6 +2,9 @@
 // Lowers the baked ambient / bounce light of every map while the real lights (the spot and omni
 // LightNodes you can shoot out, with their shadow maps) keep their intensity, so shadows go dark.
 //
+// Builds: retail 1.04 and Ubisoft Connect 2015. Both renderer builds (LeadD3DRender 0x4C097A39 /
+// 0x55DB6413, Lead3DEngine 0x4C09786A / 0x55DB6404) have the same sites and the same 795 shaders.
+//
 // How the game lights a pixel (LeadD3DRender.dll 0x4C097A39 embedded shaders):
 //   world ps_3_0:  diffuse = sum(spot/omni/dir lights) + texld(sLightingEnv)   <- baked ambient
 //                  + texld(sEnvMap cube) * cEnvCol                             <- baked reflections
@@ -177,10 +180,9 @@ bool IsCallTo(const BYTE* p, void* stub) {
     return reinterpret_cast<DWORD>(p) + 5 + *reinterpret_cast<const int*>(p + 1) == reinterpret_cast<DWORD>(stub);
 }
 
-DWORD Timestamp(HMODULE m) {
-    const BYTE* b = reinterpret_cast<const BYTE*>(m);
-    return reinterpret_cast<const IMAGE_NT_HEADERS*>(b + reinterpret_cast<const IMAGE_DOS_HEADER*>(b)->e_lfanew)
-        ->FileHeader.TimeDateStamp;
+// Lead3DEngine.dll build: retail 0x4C09786A, Ubisoft Connect 0x55DB6404 (same code at +0x155E).
+int EngineBuild(HMODULE m) {
+    return scc::BuildOf(reinterpret_cast<const BYTE*>(m), 0x4C09786A, 0, 0x55DB6404, 0);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -470,8 +472,6 @@ bool VsSiteMatches(const BYTE* base, const VsSite& s) {
 
 void InstallVsHooks(HMODULE render) {
     BYTE* base = reinterpret_cast<BYTE*>(render);
-    if (Timestamp(render) != 0x4C097A39)
-        Log("LeadD3DRender.dll timestamp %08lX (expected 4C097A39); relying on byte checks", Timestamp(render));
     for (const VsSite& s : kVsSites) {
         BYTE* p = base + s.rva;
         if (IsCallTo(p, s.stub)) continue;
@@ -495,8 +495,12 @@ bool InstallEngineHook() {
         Log("Lead3DEngine.dll not loaded; nothing patched");
         return false;
     }
-    if (Timestamp(eng) != 0x4C09786A)
-        Log("Lead3DEngine.dll timestamp %08lX (expected 4C09786A); relying on byte checks", Timestamp(eng));
+    int eb = EngineBuild(eng);
+    if (!eb) {
+        Log("Lead3DEngine.dll is an unknown build; world ambient left vanilla");
+        return false;
+    }
+    Log("Lead3DEngine.dll: %s", scc::BuildName(eb));
     BYTE* p = reinterpret_cast<BYTE*>(eng) + kEngineCreatePS;
     void* stub = reinterpret_cast<void*>(&Stub_CreatePixelShader);
     if (IsCallTo(p, stub)) return true;
@@ -518,7 +522,11 @@ DWORD WINAPI Worker(LPVOID) {
     HMODULE render = nullptr;
     for (int i = 0; i < 60000 && !(render = GetModuleHandleA("LeadD3DRender.dll")); ++i) Sleep(5);
     if (render) WaitModuleReady(render);  // not while the loader is still relocating it
-    if (render) {
+    int rb = render ? scc::RenderBuild(render) : 0;
+    if (render && !rb) {
+        Log("LeadD3DRender.dll is an unknown build; Characters / AutoBrighten / NoCharacterLight not installed");
+    } else if (render) {
+        Log("LeadD3DRender.dll: %s", scc::BuildName(rb));
         InstallVsHooks(render);
         InstallCharLight(render);
     } else {
@@ -569,7 +577,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (GetPrivateProfileIntA("MAIN", "Log", 1, g_ini) != 0) {
         g_log = OpenLog(g_dir, "ConvictionDarkAmbient");
     }
-    Log("ConvictionDarkAmbient loaded");
+    Log("ConvictionDarkAmbient loaded (game build: %s)", scc::BuildName(scc::GameBuild()));
     IniTime(&g_iniTime);
     LoadSettings(true);
     // Lead3DEngine is a static import of the exe, so it is mapped already; patch before any
